@@ -31,6 +31,13 @@ CYGM+ is not a replacement. CYGM stays supported and keeps getting updates; the 
 look and the alarm rules, and each has its own firmware because the boards are different. A CYGM+ image
 does not run on a CYGM board, or the other way round.
 
+### Already have a Vobot Mini Dock?
+
+[**CYGM Vobot**](https://github.com/decibelkaos/CYGM-Vobot) is a fork of CYGM that runs as an app on the
+[Vobot Mini Dock](https://dock.myvobot.com/), with no extra hardware to build. It reads the same three
+services and follows the same range colors and alarm rules. See its
+[project page](https://decibelkaos.github.io/CYGM-Vobot/) to install it.
+
 ## Hardware
 
 | Part | Detail |
@@ -130,6 +137,8 @@ main/
   troubleshooting
 - [Release notes](https://github.com/decibelkaos/CYGM/releases) — what changed
   in each version
+- [CYGM Vobot](https://github.com/decibelkaos/CYGM-Vobot) — the CYGM fork for
+  the Vobot Mini Dock
 
 ## Third-party services
 
