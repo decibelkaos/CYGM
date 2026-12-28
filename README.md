@@ -16,15 +16,16 @@ cloud, so you keep using your official app or receiver and keep its alerts on.
 
 ## Two devices
 
-There are now two CYGM devices. **This repository is the firmware for CYGM**, the 2.8" one, and
-everything below describes it.
+There are two CYGM devices, both open source. **This repository is the firmware for CYGM**, the 2.8" one,
+and everything below describes it.
 
-| | CYGM | CYGM+ |
+| | CYGM | [CYGM+](https://github.com/decibelkaos/CYGM-plus) |
 |---|---|---|
-| Status | Released | In beta testing with a small group; not yet available |
+| Status | Released | Beta, open to anyone who builds one |
 | Screen | 2.8" 320×240 | 3.5" 480×320 |
-| Board | JC2432W328C (ESP32) | A 3.5" ESP32-S3 touch-display board with 8 MB of PSRAM |
-| Firmware | This repository, versions 1.x | Separate firmware, versions 2.x, to be published when it is ready |
+| Board | JC2432W328C (ESP32) | JC3248W535C (ESP32-S3, 8 MB PSRAM) |
+| Firmware | This repository, versions 1.x | [decibelkaos/CYGM-plus](https://github.com/decibelkaos/CYGM-plus), versions 2.x |
+| Build and install | [cygm.me/build](https://cygm.me/build/) | [cygm.me/plus](https://cygm.me/plus/) |
 | Extras | | A speaker that reads out the time and the weather, a ten-hour battery, a larger settings area |
 
 CYGM+ is not a replacement. CYGM stays supported and keeps getting updates; the two share the idea, the
@@ -99,6 +100,10 @@ through a CYGM server. Flash and storage encryption are **not** enabled in this
 build, and firmware images are not separately signed, so install only from a
 source you trust and run **Erase Device** before passing a unit on.
 
+A device does check in with cygm.me so it can be counted: a random id it made up
+for itself, its firmware version and, if you set a weather place, that city and
+its rounded coordinates. No glucose data and no sign-in details are in it.
+
 Full detail, including every host the device contacts:
 [cygm.me/privacy/](https://cygm.me/privacy/).
 
@@ -137,8 +142,18 @@ main/
   troubleshooting
 - [Release notes](https://github.com/decibelkaos/CYGM/releases) — what changed
   in each version
+- [Project wiki pages](docs/wiki/Home.md) — installation, connecting a CGM,
+  daily use, building from source
+- [CYGM+](https://github.com/decibelkaos/CYGM-plus) — the 3.5" device
 - [CYGM Vobot](https://github.com/decibelkaos/CYGM-Vobot) — the CYGM fork for
   the Vobot Mini Dock
+
+## Contributing
+
+Bug reports, hardware testing and pull requests are welcome: see
+[CONTRIBUTING.md](CONTRIBUTING.md). The people who have already helped are in
+[CONTRIBUTORS.md](CONTRIBUTORS.md). Never post a password, a token or a
+Nightscout address in an issue.
 
 ## Third-party services
 
