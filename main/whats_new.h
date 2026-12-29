@@ -23,7 +23,7 @@ static const char *const whats_new_bullets[] = {
     "Charge a low battery before unplugging",
     "Screen stays bright on USB power",
     "LED no longer blinks on each reading",
-    "Update card is tidier",
+    "Steadier no-battery detection",
 };
 #define WHATS_NEW_COUNT (sizeof(whats_new_bullets) / sizeof(whats_new_bullets[0]))
 

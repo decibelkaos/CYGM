@@ -35,13 +35,13 @@ extern "C" {
 // Version format: major.minor.patch.YYYY-MM-DD.stage
 #define CYGM_VERSION_MAJOR 1
 #define CYGM_VERSION_MINOR 1
-#define CYGM_VERSION_PATCH 16
+#define CYGM_VERSION_PATCH 17
 #define CYGM_VERSION_BUILD 0
 #define CYGM_VERSION_DATE "2026-12-29"
 #define CYGM_VERSION_STAGE "Beta"  // "Alpha", "Beta", or "Release"
 
 // Full version string
-#define CYGM_VERSION_STRING "1.1.16.2026-12-29.Beta"
+#define CYGM_VERSION_STRING "1.1.17.2026-12-29.Beta"
 
 // UI facelift motion switch (1.1.0 beta). One-shot screen fades and style
 // transitions only; continuous animation stays forbidden (see main.c:1175).

@@ -15,9 +15,11 @@
 
 // With no cell the node can sit dead quiet at 4.28V (the charger's open-circuit
 // output), sit dead quiet near 3.0V, or float between with a large spread, and
-// one board moves between all three. A real cell on the charger never read
-// above 4.10V.
+// one board moves between all three. Other boards rest lower: 4.24V has been
+// seen. A cell finishing its charge holds 4.13-4.21V for hours, and touches
+// 4.28V briefly, so BATTERY_ABSENT_MIN_VOLTAGE has no room to come down.
 #define BATTERY_ABSENT_MIN_VOLTAGE 4.22   // At or above this no cell is clamping the node
+#define BATTERY_ABSENT_HOLD_VOLTAGE 4.15  // Once empty, stays empty down to here, until a cell is seen
 #define BATTERY_ABSENT_MAX_VOLTAGE 3.0    // Below this the cell can't be powering us
 #define BATTERY_ABSENT_NOISE_RAW   120    // Raw-count spread across one read = floating
 #define BATTERY_ABSENT_CONFIRM     2      // Consecutive cycles before switching state
@@ -36,9 +38,10 @@ typedef struct {
     int   present_streak;  // Consecutive samples that look like a cell
     int   low_streak;      // Consecutive believable samples at or below BATTERY_LOW_VOLTAGE
     float prev_volts;      // Last quiet sample, 0 = none
+    bool  cell_seen;       // A cell was confirmed at some point since boot
 } battery_presence_t;
 
-#define BATTERY_PRESENCE_INIT { true, false, false, 0, 0, 0, 0.0f }
+#define BATTERY_PRESENCE_INIT { true, false, false, 0, 0, 0, 0.0f, false }
 
 /** Feed one sample. Returns true when `present` changed. */
 static inline bool battery_presence_update(battery_presence_t *s, float volts, int spread)
@@ -55,7 +58,13 @@ static inline bool battery_presence_update(battery_presence_t *s, float volts, i
         s->prev_volts = volts;
     }
 
-    bool looks_absent = (volts >= BATTERY_ABSENT_MIN_VOLTAGE) ||
+    // A unit that has read empty since boot keeps that verdict through a small
+    // drift. Once a cell has been seen the hold is off: a full cell can touch the
+    // upper limit, and would then lose its percentage for hours.
+    bool hold_absent = s->known && !s->present && !s->cell_seen;
+    double absent_min = hold_absent ? BATTERY_ABSENT_HOLD_VOLTAGE : BATTERY_ABSENT_MIN_VOLTAGE;
+
+    bool looks_absent = (volts >= absent_min) ||
                         (volts < BATTERY_ABSENT_MAX_VOLTAGE) ||
                         (spread > BATTERY_ABSENT_NOISE_RAW) ||
                         (!s->cell_proven && volts < BATTERY_CELL_PROVEN_VOLTAGE);
@@ -74,6 +83,7 @@ static inline bool battery_presence_update(battery_presence_t *s, float volts, i
     } else if (s->present_streak >= BATTERY_ABSENT_CONFIRM) {
         s->known = true;
         s->present = true;
+        s->cell_seen = true;
         if (volts >= BATTERY_CELL_PROVEN_VOLTAGE) s->cell_proven = true;
     }
 
