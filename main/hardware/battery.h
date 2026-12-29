@@ -42,12 +42,18 @@ bool battery_is_charging(void);
  * Bench console command, reached as "bat <args>".
  *   bat mv <500-5000>  report this voltage instead of the ADC
  *   bat mv off         go back to the real reading
+ * The shutdown path needs a proven cell: force 3600 for two samples, then step
+ * down by less than 350 mV at a time to below 3200 and hold for two samples.
  * While a value is forced the critical shutdown logs what it would do and
  * stays awake, because deep sleep arms no wake source. Cleared by a reboot.
  */
 void battery_command(const char *args);
 
-/** False once the ADC has shown no cell fitted (USB-only build). */
+/**
+ * False once the ADC has shown no cell fitted (USB-only build). A cell that
+ * has not yet read BATTERY_CELL_PROVEN_VOLTAGE since boot also counts as not
+ * fitted.
+ */
 bool battery_is_present(void);
 
 #ifdef __cplusplus

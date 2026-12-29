@@ -25,10 +25,7 @@ void led_start_wifi_boot_blink(void);
 /** Stop the WiFi boot blink. */
 void led_stop_wifi_boot_blink(void);
 
-/** Blink blue once to indicate a CGM poll. */
-void led_blink_blue(void);
-
-/** Steady green for 3 seconds, then fade off. */
+/** Steady green for 3 seconds, then fade off (WiFi connected). */
 void led_show_success(void);
 
 /** Start the error blink (red, 500ms on/off). */

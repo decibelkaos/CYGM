@@ -18,7 +18,7 @@ Charts can show 1, 3, 6, 12, or 24 hours of readings. The **Configured Range** f
 
 CYGM includes scheduled night dimming and a larger night display. Brightness and dimming behavior can also depend on USB and battery status.
 
-A community report found that the screen may dim on USB power after a battery finishes charging, even with **Dim when Plugged in** off. That's being tracked in [issue #3](https://github.com/decibelkaos/CYGM/issues/3), with a proposed change in [PR #4](https://github.com/decibelkaos/CYGM/pull/4). Don't assume the fix is in your installed release until the release notes say so.
+A community report found that the screen may dim on USB power after a battery finishes charging, even with **Dim when Plugged in** off. v1.1.16 changes this for a device running on USB alone; see [issue #3](https://github.com/decibelkaos/CYGM/issues/3).
 
 ## Updates and storage
 

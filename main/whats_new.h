@@ -19,11 +19,11 @@
 /* #define WHATS_NEW_INTRO "" */
 
 static const char *const whats_new_bullets[] = {
-    "A fresh look across every screen",
-    "New keyboard, easier to type on",
-    "Clearer trend graph and alarms",
-    "More time zones set correctly",
-    "(Missed one, sorry for double update!)",
+    "Stays on over USB with no battery",
+    "Charge a low battery before unplugging",
+    "Screen stays bright on USB power",
+    "LED no longer blinks on each reading",
+    "Update card is tidier",
 };
 #define WHATS_NEW_COUNT (sizeof(whats_new_bullets) / sizeof(whats_new_bullets[0]))
 

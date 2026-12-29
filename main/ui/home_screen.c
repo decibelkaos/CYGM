@@ -1531,7 +1531,7 @@ static void sd_format_show(sd_card_state_t st) {
 
     if (formattable) {
         // The second route, and only on the card where it is true. Proven false
-        // for an unusable card: COM80's was reformatted as FAT32 on a PC and
+        // for an unusable card: one was reformatted as FAT32 on a PC and
         // failed identically, because CMD59 is refused before any filesystem is
         // looked at.
         lv_obj_t *alt = lv_label_create(panel);

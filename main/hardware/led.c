@@ -18,7 +18,6 @@ static const char *TAG = "LED";
 // LED animation modes
 typedef enum {
     LED_MODE_OFF,
-    LED_MODE_BRIEF_PULSE,      // Single color flash ~150ms, auto-off
     LED_MODE_SUCCESS_FADE,     // Green: fade on → hold 2s → fade off, auto-off
     LED_MODE_ERROR_PULSE,      // Red: smooth 200ms fade on/off, continuous
     LED_MODE_WIFI_BLINK,       // Blue: 1s on, 1s off, continuous
@@ -93,14 +92,6 @@ static void led_task(void *arg) {
                     led_set_color(0, 0, 0);
                     vTaskDelay(pdMS_TO_TICKS(100));
                 }
-                break;
-
-            case LED_MODE_BRIEF_PULSE:
-                // Single blue flash ~150ms, then auto-off
-                led_set_color(0, 0, MAX_BRIGHTNESS);
-                vTaskDelay(pdMS_TO_TICKS(150));
-                led_set_color(0, 0, 0);
-                current_led_mode = LED_MODE_OFF;
                 break;
 
             case LED_MODE_SUCCESS_FADE:
@@ -225,10 +216,6 @@ void led_stop_wifi_boot_blink(void) {
         current_led_mode = LED_MODE_OFF;
         ESP_LOGI(TAG, "Stopped WiFi blink");
     }
-}
-
-void led_blink_blue(void) {
-    current_led_mode = LED_MODE_BRIEF_PULSE;
 }
 
 void led_show_success(void) {

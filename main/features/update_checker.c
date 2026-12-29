@@ -1293,7 +1293,7 @@ void show_update_overlay(void) {
 
     // --- Card ---
     // Every state gains two rows at the bottom: the channel note and its tick.
-    int card_h = info->available ? (has_ota ? 235 : 255) : 185;
+    int card_h = info->available ? (has_ota ? 215 : 255) : 185;
     lv_obj_t *card = lv_obj_create(update_overlay);
     lv_obj_set_size(card, 270, card_h);
     lv_obj_center(card);
@@ -1336,23 +1336,38 @@ void show_update_overlay(void) {
         lv_obj_set_style_text_color(title, lv_color_hex(COLOR_ACCENT_BLUE), 0);
         lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
 
-        char cur_buf[96];
-        snprintf(cur_buf, sizeof(cur_buf), "Current:    v%d.%d.%d %s",
+        // Two columns: the names end at one edge, the versions start at one.
+        // Padding the names with spaces never lined up in a proportional font.
+        lv_obj_t *cur_name = lv_label_create(card);
+        lv_label_set_text(cur_name, "Current:");
+        lv_obj_set_width(cur_name, 88);
+        lv_obj_set_style_text_align(cur_name, LV_TEXT_ALIGN_RIGHT, 0);
+        lv_obj_set_style_text_color(cur_name, lv_color_hex(COLOR_TEXT_GRAY), 0);
+        lv_obj_align(cur_name, LV_ALIGN_TOP_LEFT, 20, 42);
+
+        char cur_buf[48];
+        snprintf(cur_buf, sizeof(cur_buf), "v%d.%d.%d %s",
                  CYGM_VERSION_MAJOR, CYGM_VERSION_MINOR, CYGM_VERSION_PATCH,
                  CYGM_VERSION_STAGE);
         lv_obj_t *cur_lbl = lv_label_create(card);
         lv_label_set_text(cur_lbl, cur_buf);
         lv_obj_set_style_text_color(cur_lbl, lv_color_hex(COLOR_TEXT_GRAY), 0);
-        lv_obj_align(cur_lbl, LV_ALIGN_TOP_LEFT, 20, 42);
+        lv_obj_align(cur_lbl, LV_ALIGN_TOP_LEFT, 116, 42);
 
-        // Available version (green)
-        char avail_buf[96];
-        snprintf(avail_buf, sizeof(avail_buf), "Available: v%.15s %.15s",
+        lv_obj_t *avail_name = lv_label_create(card);
+        lv_label_set_text(avail_name, "Available:");
+        lv_obj_set_width(avail_name, 88);
+        lv_obj_set_style_text_align(avail_name, LV_TEXT_ALIGN_RIGHT, 0);
+        lv_obj_set_style_text_color(avail_name, lv_color_hex(COLOR_GREEN), 0);
+        lv_obj_align(avail_name, LV_ALIGN_TOP_LEFT, 20, 60);
+
+        char avail_buf[48];
+        snprintf(avail_buf, sizeof(avail_buf), "v%.15s %.15s",
                  info->version, info->stage);
         lv_obj_t *avail_lbl = lv_label_create(card);
         lv_label_set_text(avail_lbl, avail_buf);
         lv_obj_set_style_text_color(avail_lbl, lv_color_hex(COLOR_GREEN), 0);
-        lv_obj_align(avail_lbl, LV_ALIGN_TOP_LEFT, 20, 60);
+        lv_obj_align(avail_lbl, LV_ALIGN_TOP_LEFT, 116, 60);
 
         lv_obj_t *div = lv_obj_create(card);
         lv_obj_remove_style_all(div);
@@ -1362,10 +1377,12 @@ void show_update_overlay(void) {
         lv_obj_align(div, LV_ALIGN_TOP_MID, 0, 82);
 
         if (has_ota) {
-            // OTA available — show Install and Later buttons
+            // OTA available — show Install and Later buttons. The channel
+            // note's top edge is 31 px above its -38 anchor, so anything
+            // closer than -81 here lands on its first line.
             lv_obj_t *install_btn = lv_btn_create(card);
             lv_obj_set_size(install_btn, 110, 34);
-            lv_obj_align(install_btn, LV_ALIGN_BOTTOM_MID, -60, -66);
+            lv_obj_align(install_btn, LV_ALIGN_BOTTOM_MID, -60, -81);
             cygm_theme_primary_btn(install_btn);
             lv_obj_t *install_lbl = lv_label_create(install_btn);
             lv_label_set_text(install_lbl, LV_SYMBOL_DOWNLOAD " Install");
@@ -1375,7 +1392,7 @@ void show_update_overlay(void) {
 
             lv_obj_t *later_btn = lv_btn_create(card);
             lv_obj_set_size(later_btn, 90, 34);
-            lv_obj_align(later_btn, LV_ALIGN_BOTTOM_MID, 60, -66);
+            lv_obj_align(later_btn, LV_ALIGN_BOTTOM_MID, 60, -81);
             cygm_theme_glass_btn(later_btn);
             lv_obj_t *later_lbl = lv_label_create(later_btn);
             lv_label_set_text(later_lbl, "Later");
@@ -1388,11 +1405,11 @@ void show_update_overlay(void) {
             lv_label_set_text(instr, "Visit CYGM.me on a\ncomputer to update via\nthe web flasher.");
             lv_obj_set_style_text_color(instr, lv_color_hex(COLOR_TEXT_GRAY), 0);
             lv_obj_set_style_text_align(instr, LV_TEXT_ALIGN_CENTER, 0);
-            lv_obj_align(instr, LV_ALIGN_TOP_MID, 0, 92);
+            lv_obj_align(instr, LV_ALIGN_TOP_MID, 0, 88);
 
             lv_obj_t *btn = lv_btn_create(card);
             lv_obj_set_size(btn, 100, 28);
-            lv_obj_align(btn, LV_ALIGN_BOTTOM_MID, 0, -64);
+            lv_obj_align(btn, LV_ALIGN_BOTTOM_MID, 0, -81);
             cygm_theme_glass_btn(btn);
             lv_obj_t *btn_lbl = lv_label_create(btn);
             lv_label_set_text(btn_lbl, "Dismiss");

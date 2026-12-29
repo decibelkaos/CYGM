@@ -120,35 +120,15 @@ static float battery_read_voltage(void) {
     return battery_volts;
 }
 
-static int bat_absent_streak = 0;   // Consecutive reads that look like no cell
-static int bat_present_streak = 0;  // Consecutive reads that look like a real cell
-// battery_present starts optimistic, so until one streak reaches
-// BATTERY_ABSENT_CONFIRM the flag is an assumption rather than a measurement.
-// Acting on it before then is what made a USB-only unit beep three times at
-// every boot: the first raw sample read 3.381 V, the warning fired at 5 s, and
-// the no-cell verdict only arrived at 15 s.
-static bool bat_presence_known = false;
+// battery_present mirrors bat_presence.present for the rest of the firmware.
+static battery_presence_t bat_presence = BATTERY_PRESENCE_INIT;
 
 // Returns true when the presence state changed this cycle.
 static bool battery_update_presence(float volts) {
-    bool looks_absent = (volts >= BATTERY_ABSENT_MIN_VOLTAGE) ||
-                        (volts < BATTERY_ABSENT_MAX_VOLTAGE) ||
-                        (bat_last_spread > BATTERY_ABSENT_NOISE_RAW);
-    if (looks_absent) {
-        bat_absent_streak++;
-        bat_present_streak = 0;
-    } else {
-        bat_present_streak++;
-        bat_absent_streak = 0;
-    }
+    if (!battery_presence_update(&bat_presence, volts, bat_last_spread)) return false;
+    battery_present = bat_presence.present;
 
-    if (bat_absent_streak >= BATTERY_ABSENT_CONFIRM ||
-        bat_present_streak >= BATTERY_ABSENT_CONFIRM) {
-        bat_presence_known = true;
-    }
-
-    if (battery_present && bat_absent_streak >= BATTERY_ABSENT_CONFIRM) {
-        battery_present = false;
+    if (!battery_present) {
         // A warning raised while we still thought there was a cell has to be
         // taken back, or the red flash keeps repainting over the USB symbol.
         battery_low_warning_shown = false;
@@ -159,15 +139,11 @@ static bool battery_update_presence(float volts) {
         ESP_LOGW(TAG, "No battery detected (%.3fV, spread=%d) - USB power only",
                  volts, bat_last_spread);
         sd_log(TAG, "No battery: %.3fV spread=%d", volts, bat_last_spread);
-        return true;
-    }
-    if (!battery_present && bat_present_streak >= BATTERY_ABSENT_CONFIRM) {
-        battery_present = true;
+    } else {
         ESP_LOGI(TAG, "Battery detected (%.3fV, spread=%d)", volts, bat_last_spread);
         sd_log(TAG, "Battery fitted: %.3fV", volts);
-        return true;
     }
-    return false;
+    return true;
 }
 
 // Lightweight ADC read — fewer samples, no logging (~8ms). Used for fast change
@@ -499,6 +475,10 @@ void battery_command(const char *args)
         bat_displayed_percent = -1;   // next reading initialises fresh
         bat_prev_voltage = 0.0f;
         bat_prev_raw_percent = -1;
+        // Drop any cell the forced values proved. The verdict itself is kept so
+        // it still matches the icon; the next real samples correct both together.
+        bat_presence = (battery_presence_t)BATTERY_PRESENCE_INIT;
+        bat_presence.present = battery_present;
         ESP_LOGW(TAG, "Battery override cleared — reading the ADC again, gauge reset");
         return;
     }
@@ -522,7 +502,12 @@ void battery_monitor_task(void *arg) {
             continue;
         }
 
-        battery_voltage = battery_read_voltage();
+        float volts_now = battery_read_voltage();
+        if (volts_now <= 0.0f) {  // Failed read, not a voltage
+            vTaskDelay(pdMS_TO_TICKS(CHARGE_BOOT_INTERVAL_MS));
+            continue;
+        }
+        battery_voltage = volts_now;
         int raw_percent = battery_voltage_to_percent(battery_voltage);
 
         // --- No-battery detection (USB-only builds) ---
@@ -660,10 +645,16 @@ void battery_monitor_task(void *arg) {
         }
 
         bat_prev_voltage = battery_voltage;
-        bat_prev_raw_percent = raw_percent;
+
+        // A sample that looks like no cell must not reach the gauge or the jump
+        // detector: its 0% would outlast it and warn about a healthy cell.
+        bool sample_doubtful = bat_presence.absent_streak > 0;
+        if (!sample_doubtful) bat_prev_raw_percent = raw_percent;
 
         // --- Normal battery processing (only when NOT charging) ---
-        if (!bat_confirmed_charging) {
+        if (!bat_confirmed_charging && sample_doubtful) {
+            ESP_LOGI(TAG, "Battery: %.3fV looks like no cell, gauge held", battery_voltage);
+        } else if (!bat_confirmed_charging) {
             bat_history[bat_history_idx] = raw_percent;
             bat_history_idx = (bat_history_idx + 1) % BATTERY_AVG_SAMPLES;
             if (bat_history_count < BATTERY_AVG_SAMPLES) bat_history_count++;
@@ -691,25 +682,10 @@ void battery_monitor_task(void *arg) {
 
             update_battery_display();
 
-            // Critical low battery — shut down to protect the cell.
-            //
-            // Gated on a CONFIRMED presence verdict rather than the optimistic
-            // default. battery_present starts true and takes two consistent
-            // samples to be corrected, so without this gate the first sample of
-            // a boot can deep-sleep the device before the detector has spoken.
-            // A USB-only unit reading 2.970 V did exactly that: that is below
-            // BATTERY_ABSENT_MAX_VOLTAGE, this firmware's own definition of "no
-            // cell can be powering us", so the reading that proved there was no
-            // battery was shutting the device down to save it. Deep sleep here
-            // arms no wake source, making it a power cycle to recover, on every
-            // boot.
-            //
-            // A real cell at this voltage is quiet and in range, so it confirms
-            // present on the second sample and shuts down one cycle later: ten
-            // seconds during the boot phase, against the 3.5 s this routine
-            // already spends on the buzzer and the warning screen.
-            bool critical_low = bat_presence_known &&
-                                battery_voltage <= BATTERY_LOW_VOLTAGE;
+            // Critical low battery — shut down to protect the cell. Deep sleep
+            // arms no wake source, so a wrong call costs a power cycle: only a
+            // proven cell may trigger it, never a low reading alone.
+            bool critical_low = battery_presence_critical(&bat_presence);
 
             // On a forced reading, prove the branch was reached and stop there.
             // Deep sleep arms no wake source, so actually running it would cost
@@ -754,7 +730,7 @@ void battery_monitor_task(void *arg) {
             }
 
             // Check for 10% battery warning
-            if (bat_presence_known &&
+            if (battery_presence_may_warn(&bat_presence) &&
                 battery_percent <= BATTERY_CRITICAL_PERCENT && !battery_low_warning_shown) {
                 battery_low_warning_shown = true;
                 sd_log(TAG, "LOW: %d%% (%.3fV) - alert played", battery_percent, battery_voltage);

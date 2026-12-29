@@ -10,7 +10,9 @@ Start with the simple things. Most first-boot problems are board selection, USB 
 | Readings seem old | Compare **measurement timestamps**. A successful cloud fetch doesn't necessarily bring a new measurement. |
 | LibreLinkUp sign-in trouble | Confirm LibreLinkUp itself works and update CYGM; the UK issue was confirmed fixed in [#2](https://github.com/decibelkaos/CYGM/issues/2). |
 | Nightscout setup seems lost after power failure | Upgrade to at least v0.16.0; background in [#1](https://github.com/decibelkaos/CYGM/issues/1). |
-| Screen dims while on USB power | See [#3](https://github.com/decibelkaos/CYGM/issues/3); a proposed fix is being tested in [PR #4](https://github.com/decibelkaos/CYGM/pull/4). |
+| "CRITICAL LOW BATTERY" on USB with no battery fitted, then it switches off | v1.1.16 changes how the device decides a battery is fitted. It usually switches off too soon to update over Wi-Fi, so use the [USB installer](https://cygm.me/flash/), after checking that it offers v1.1.16 or later. This erases saved settings: have your Wi-Fi and CGM sign-in ready, and **write down your alarm settings and set them again**. |
+| Plug symbol shows although a battery is fitted | From v1.1.16, a battery below about 7% when the device starts isn't recognised until it has been charged. There is no low-battery warning until then, and the device can switch off without notice, which stops its alarms. Charge it. |
+| Screen dims while on USB power | See [#3](https://github.com/decibelkaos/CYGM/issues/3); changed in v1.1.16. |
 | Reading age looks wrong on duplicate fetches | See [#5](https://github.com/decibelkaos/CYGM/issues/5); investigation and testing are ongoing. |
 
 ## Asking for help

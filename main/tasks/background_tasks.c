@@ -684,7 +684,13 @@ void wifi_task_core0(void *pvParameters) {
             sd_log(TAG, "WiFi connected");
             add_boot_log("WiFi connected!");
             wifi_connected = true;
-            led_start_wifi_boot_blink();  // Start green blink during boot
+            // The home screen's led_off() may already have run on a slow connect,
+            // and nothing later would end a blink started here.
+            if (home_screen_active) {
+                led_stop_wifi_boot_blink();
+            } else {
+                led_start_wifi_boot_blink();
+            }
 
             // Update WiFi status icon - retry up to 500ms during boot
             // (LVGL port task may be busy with splash→home transition)
@@ -993,6 +999,8 @@ void wifi_task_core0(void *pvParameters) {
                 ever_connected = true;
                 sd_log(TAG, "WiFi auto-reconnect successful");
                 ESP_LOGI(TAG, "Auto-reconnect successful");
+                led_stop_wifi_boot_blink();
+                led_stop_error_blink();
                 update_wifi_status_display(true);
 
                 // Dismiss WiFi overlay if it was shown

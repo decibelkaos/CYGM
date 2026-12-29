@@ -24,6 +24,7 @@
 #include "nvs_config.h"
 #include "dexcom_api.h"
 #include "cgm_types.h"
+#include "hardware/battery_presence.h"
 #include "esp_wifi.h"
 
 #ifdef __cplusplus
@@ -34,13 +35,13 @@ extern "C" {
 // Version format: major.minor.patch.YYYY-MM-DD.stage
 #define CYGM_VERSION_MAJOR 1
 #define CYGM_VERSION_MINOR 1
-#define CYGM_VERSION_PATCH 10
+#define CYGM_VERSION_PATCH 16
 #define CYGM_VERSION_BUILD 0
-#define CYGM_VERSION_DATE "2026-10-15"
-#define CYGM_VERSION_STAGE "Release"  // "Alpha", "Beta", or "Release"
+#define CYGM_VERSION_DATE "2026-12-29"
+#define CYGM_VERSION_STAGE "Beta"  // "Alpha", "Beta", or "Release"
 
 // Full version string
-#define CYGM_VERSION_STRING "1.1.10.2026-10-15.Release"
+#define CYGM_VERSION_STRING "1.1.16.2026-12-29.Beta"
 
 // UI facelift motion switch (1.1.0 beta). One-shot screen fades and style
 // transitions only; continuous animation stays forbidden (see main.c:1175).
@@ -85,17 +86,7 @@ extern "C" {
 #define BATTERY_VOLTAGE_DIVIDER 1.50
 #define BATTERY_FULL_VOLTAGE 4.0
 #define BATTERY_NOMINAL_VOLTAGE 3.7
-#define BATTERY_LOW_VOLTAGE 3.2
 #define BATTERY_CRITICAL_PERCENT 10
-// No-battery detection. Measured on a JC2432W328 with no cell fitted, USB
-// powered: the charger IC holds the battery node at its open-circuit output,
-// 4.28V by this divider, dead steady. A real LiPo on the same charger never
-// read above 4.10V (charge termination). The low/noisy rules cover boards
-// whose node floats instead.
-#define BATTERY_ABSENT_MIN_VOLTAGE 4.22   // At or above this no cell is clamping the node
-#define BATTERY_ABSENT_MAX_VOLTAGE 3.0    // Below this the cell can't be powering us
-#define BATTERY_ABSENT_NOISE_RAW   120    // Raw-count spread across one read = floating
-#define BATTERY_ABSENT_CONFIRM     2      // Consecutive cycles before switching state
 
 // ==================== Color Palette ====================
 #define COLOR_BG            0x000000  // Pure black background

@@ -3284,9 +3284,6 @@ void glucose_update_task(void *pvParameters) {
 
                 ESP_LOGI(TAG, "Fetching periodic glucose reading...");
 
-                // Blink blue to indicate CGM poll starting
-                led_blink_blue();
-
                 ret = cgm_fetch(provider, &glucose);
 
                 // Connection died mid-fetch (SSL was open but socket died).
@@ -3353,7 +3350,6 @@ void glucose_update_task(void *pvParameters) {
                     consecutive_task_failures = 0;
                     poll_interval_sec = 90;
                     last_glucose_fetch_time = esp_timer_get_time() / 1000;
-                    led_show_success();
                 } else {
                 // Update glucose data - "Last Known Good" approach
                 current_glucose = glucose.value;
@@ -3405,8 +3401,6 @@ void glucose_update_task(void *pvParameters) {
                     }
                     update_glucose_display();
                 }
-
-                led_show_success();
 
                 sd_log(TAG, "OK: %d mg/dL, %s, heap=%lu",
                        glucose.value, cgm_trend_description(glucose.trend),
@@ -3492,9 +3486,6 @@ void glucose_update_task(void *pvParameters) {
                         }
                     }
                 }
-
-                // Brief amber LED (not error red)
-                led_blink_blue();
 
                 {
                     const char *sts = (glucose.status == GLUCOSE_STATUS_NO_DATA) ? "NO_DATA" :
